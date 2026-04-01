@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Aion2Info.Web.Data;
+using Aion2Info.Web.Endpoints;
+using Aion2Info.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,16 +18,26 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 
+// 서비스 등록
+builder.Services.AddScoped<CombatMergeService>();
+
 var app = builder.Build();
 
-// SQLite WAL 모드 활성화 + DB 마이그레이션 적용
+// SQLite DB 초기화 — 테스트 환경은 EnsureCreated, 그 외는 Migrate
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    if (app.Environment.IsEnvironment("Testing"))
+        db.Database.EnsureCreated();
+    else
+        db.Database.Migrate();
     db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
 }
 
 app.MapGet("/", () => "Aion2Info API is running.");
+app.MapRecordsEndpoints();
 
 app.Run();
+
+// 통합 테스트에서 WebApplicationFactory<Program> 사용을 위한 선언
+public partial class Program { }
