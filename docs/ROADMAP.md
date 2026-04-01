@@ -20,9 +20,9 @@
 
 | 항목 | 상태 |
 |------|------|
-| 전체 진행률 | 25% (Sprint 2/8 완료) |
-| 현재 Phase | Phase 1 완료 (Sprint 1, 2 완료) |
-| 다음 마일스톤 | Sprint 3 — 공통 레이아웃 + 홈/랭킹 페이지 |
+| 전체 진행률 | 37.5% (Sprint 3/8 완료) |
+| 현재 Phase | Phase 2 진행 중 (Sprint 3 완료) |
+| 다음 마일스톤 | Sprint 4 — 전투 상세 페이지 |
 | 예상 MVP 완료 | Phase 3 종료 시점 (6주차) |
 
 ---
@@ -178,9 +178,9 @@ Phase 4: 품질 개선 + 배포
 
 ### 작업 목록
 
-#### Sprint 3: 공통 레이아웃 + 홈/랭킹 페이지 (3주차)
+#### Sprint 3: 공통 레이아웃 + 홈/랭킹 페이지 (3주차) — ✅ 완료 (2026-04-01)
 
-- 📋 **공통 레이아웃 및 다크 테마** `[Must Have]` `[복잡도: 중간]`
+- ✅ **공통 레이아웃 및 다크 테마** `[Must Have]` `[복잡도: 중간]`
   - `Pages/Shared/_Layout.cshtml` — 네비게이션 바 (홈, 랭킹, 던전), 검색 바, 푸터
   - `wwwroot/css/site.css` — FFLogs 스타일 다크 테마 (PRD 10.1절 색상 코드)
     - 배경: `#1a1a2e` ~ `#16213e`, 카드: `#1e1e3a`, 강조: `#f39c12`, 텍스트: `#e0e0e0`
@@ -188,7 +188,7 @@ Phase 4: 품질 개선 + 배포
   - 직업별 색상 CSS 클래스 정의 (PRD 10.2절, 8가지 직업)
   - 숫자 포맷팅 JavaScript 유틸리티 함수 (`formatDps`, `formatDamage`, `formatTime` — PRD 10.4절)
 
-- 📋 **홈 페이지 (`/`)** `[Must Have]` `[복잡도: 중간]`
+- ✅ **홈 페이지 (`/`)** `[Must Have]` `[복잡도: 중간]`
   - `Pages/Index.cshtml` + `Index.cshtml.cs`
   - 검색 바 (캐릭터 이름, 기본 form submit — 자동완성은 Phase 3)
   - 최근 업로드 10건 목록: 보스명, 파티 DPS, 전투 시간, 날짜
@@ -196,13 +196,13 @@ Phase 4: 품질 개선 + 배포
   - 던전별 빠른 링크 카드 (주요 던전)
   - 데이터 없을 때 빈 상태 메시지 표시
 
-- 📋 **GET /api/rankings 엔드포인트** `[Must Have]` `[복잡도: 중간]`
+- ✅ **GET /api/rankings 엔드포인트** `[Must Have]` `[복잡도: 중간]`
   - PRD 5.2절 파라미터 전체 구현: dungeonId, target, jobCode, serverId, metric, period, page, pageSize
   - 기간 필터 쿼리: daily/weekly/monthly/all (PRD 7.3절 UTC 기준)
   - 페이지네이션: 기본 50건, 최대 100건
   - 응답에 rank 번호 계산 포함
 
-- 📋 **랭킹 페이지 (`/rankings`)** `[Must Have]` `[복잡도: 높음]`
+- ✅ **랭킹 페이지 (`/rankings`)** `[Must Have]` `[복잡도: 높음]`
   - `Pages/Rankings/Index.cshtml` + PageModel
   - 필터 패널: 던전 드롭다운, 보스 드롭다운 (던전 선택 시 연동), 직업 아이콘 토글, 서버 드롭다운, 기간 필터 탭, 정렬 기준 토글
   - 랭킹 테이블: 순위, 캐릭터명, 서버, 직업(아이콘), 전투력, DPS, 피해량, 기여율, 치명타율, 전투 시간, 날짜
