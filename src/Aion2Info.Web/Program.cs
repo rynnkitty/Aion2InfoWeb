@@ -20,6 +20,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // 서비스 등록
 builder.Services.AddScoped<CombatMergeService>();
+builder.Services.AddScoped<RankingService>();
+
+// Razor Pages 등록
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
@@ -34,8 +38,9 @@ using (var scope = app.Services.CreateScope())
     db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
 }
 
-app.MapGet("/", () => "Aion2Info API is running.");
+app.MapRazorPages();
 app.MapRecordsEndpoints();
+app.MapRankingsEndpoints();
 
 app.Run();
 
