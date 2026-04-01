@@ -20,9 +20,9 @@
 
 | 항목 | 상태 |
 |------|------|
-| 전체 진행률 | 0% |
-| 현재 Phase | Phase 1 시작 전 |
-| 다음 마일스톤 | Phase 1 완료 — 프로젝트 기반 + 데이터 수집 API |
+| 전체 진행률 | 12.5% (Sprint 1/8 완료) |
+| 현재 Phase | Phase 1 진행 중 (Sprint 1 완료, Sprint 2 예정) |
+| 다음 마일스톤 | Sprint 2 완료 — 업로드 API + 병합 로직 |
 | 예상 MVP 완료 | Phase 3 종료 시점 (6주차) |
 
 ---
@@ -82,15 +82,15 @@ Phase 4: 품질 개선 + 배포
 
 ### 작업 목록
 
-#### Sprint 1: 프로젝트 구조 + 데이터 모델 (1주차)
+#### Sprint 1: 프로젝트 구조 + 데이터 모델 (1주차) — ✅ 완료 (2026-04-01)
 
-- 📋 **솔루션 및 프로젝트 생성** `[Must Have]` `[복잡도: 낮음]`
+- ✅ **솔루션 및 프로젝트 생성** `[Must Have]` `[복잡도: 낮음]`
   - `dotnet new sln` + `dotnet new web` 으로 `Aion2Info.sln`, `src/Aion2Info.Web` 생성
   - PRD 2.1절 디렉토리 구조 반영 (Models, Dtos, Services, Endpoints, Pages, Data 폴더)
   - NuGet 패키지 추가: `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design`
   - `Program.cs` 기본 설정 (Kestrel, SQLite 연결 문자열, WAL 모드)
 
-- 📋 **EF Core 엔티티 모델 정의** `[Must Have]` `[복잡도: 중간]`
+- ✅ **EF Core 엔티티 모델 정의** `[Must Have]` `[복잡도: 중간]`
   - PRD 4절 기준으로 엔티티 클래스 작성:
     - `CombatSession` — 전투 세션 (인덱스 3개: Timestamp, DungeonId, Target)
     - `Character` — 캐릭터 (유니크 제약: Name + ServerId)
@@ -102,7 +102,7 @@ Phase 4: 품질 개선 + 배포
   - `AppDbContext` 작성 + Fluent API로 인덱스/관계 설정
   - 초기 마이그레이션 생성 (`dotnet ef migrations add InitialCreate`)
 
-- 📋 **DTO 클래스 정의** `[Must Have]` `[복잡도: 낮음]`
+- ✅ **DTO 클래스 정의** `[Must Have]` `[복잡도: 낮음]`
   - `CombatRecordUploadDto` — 클라이언트 업로드 요청 본문 (PRD 5.1절)
   - `CombatRecordResponseDto` — 업로드 응답
   - 검증 어트리뷰트 적용 (`[Required]`, `[Range]` 등)
