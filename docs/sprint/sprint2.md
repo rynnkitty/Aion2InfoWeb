@@ -1209,3 +1209,9 @@ curl -X POST http://localhost:5000/api/records \
 # 병합 테스트 (15초 후, 다른 플레이어이지만 플레이어A 포함)
 # 중복 테스트 (같은 업로더 재전송)
 ```
+
+---
+
+## 검증 결과
+
+- [검증 보고서 (dotnet test 결과 + 코드 리뷰)](sprint2/verification-report.md)

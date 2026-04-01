@@ -20,9 +20,9 @@
 
 | 항목 | 상태 |
 |------|------|
-| 전체 진행률 | 12.5% (Sprint 1/8 완료) |
-| 현재 Phase | Phase 1 진행 중 (Sprint 1 완료, Sprint 2 예정) |
-| 다음 마일스톤 | Sprint 2 완료 — 업로드 API + 병합 로직 |
+| 전체 진행률 | 25% (Sprint 2/8 완료) |
+| 현재 Phase | Phase 1 완료 (Sprint 1, 2 완료) |
+| 다음 마일스톤 | Sprint 3 — 공통 레이아웃 + 홈/랭킹 페이지 |
 | 예상 MVP 완료 | Phase 3 종료 시점 (6주차) |
 
 ---
@@ -107,9 +107,9 @@ Phase 4: 품질 개선 + 배포
   - `CombatRecordResponseDto` — 업로드 응답
   - 검증 어트리뷰트 적용 (`[Required]`, `[Range]` 등)
 
-#### Sprint 2: 업로드 API + 병합 로직 (2주차)
+#### Sprint 2: 업로드 API + 병합 로직 (2주차) — ✅ 완료 (2026-04-01)
 
-- 📋 **POST /api/records 엔드포인트 구현** `[Must Have]` `[복잡도: 중간]`
+- ✅ **POST /api/records 엔드포인트 구현** `[Must Have]` `[복잡도: 중간]`
   - Minimal API 엔드포인트 등록
   - 요청 본문 파싱 + 형식 검증 (필수 필드, 타입, 범위)
   - DTO → 엔티티 매핑 로직
@@ -117,14 +117,14 @@ Phase 4: 품질 개선 + 배포
   - 정상 응답: `{ "sessionId": N, "merged": false }`
   - 에러 응답: `400 Bad Request` (형식 오류)
 
-- 📋 **전투 기록 병합 로직 구현** `[Must Have]` `[복잡도: 높음]`
+- ✅ **전투 기록 병합 로직 구현** `[Must Have]` `[복잡도: 높음]`
   - PRD 8절 기준 동일 전투 판별:
     - 타임스탬프 ±30초 AND 동일 타겟 AND 파티원 1명 이상 겹침
   - 병합 처리: 누락 플레이어 추가, TotalPartyDamage 큰 값으로 갱신, Timeline 선착순 유지
   - 중복 업로드 방지: 같은 업로더 재업로드 시 `409 Conflict`
   - 병합 응답: `{ "sessionId": N, "merged": true }`
 
-- 📋 **단위 테스트 작성** `[Should Have]` `[복잡도: 중간]`
+- ✅ **단위 테스트 작성** `[Should Have]` `[복잡도: 중간]`
   - `tests/Aion2Info.Tests` 프로젝트 생성 (xUnit)
   - 업로드 API 통합 테스트: 신규 생성, 병합, 중복 거부 시나리오
   - 병합 로직 단위 테스트: 타임스탬프 경계값, 파티원 매칭 등
