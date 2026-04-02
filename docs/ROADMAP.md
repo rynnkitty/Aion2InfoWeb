@@ -20,9 +20,9 @@
 
 | 항목 | 상태 |
 |------|------|
-| 전체 진행률 | 50% (Sprint 4/8 완료) |
-| 현재 Phase | Phase 2 완료 (Sprint 3-4 완료) |
-| 다음 마일스톤 | Sprint 5 — 캐릭터 프로필 + 던전 통계 |
+| 전체 진행률 | 62.5% (Sprint 5/8 완료) |
+| 현재 Phase | Phase 3 진행 중 (Sprint 5 완료) |
+| 다음 마일스톤 | Sprint 6 — 던전 통계 + 숫자 포맷팅 + 마무리 |
 | 예상 MVP 완료 | Phase 3 종료 시점 (6주차) |
 
 ---
@@ -297,26 +297,26 @@ Phase 4: 품질 개선 + 배포
 
 ### 작업 목록
 
-#### Sprint 5: 캐릭터 프로필 + 검색 (5주차)
+#### Sprint 5: 캐릭터 프로필 + 검색 (5주차) — ✅ 완료 (2026-04-02)
 
-- 📋 **GET /api/characters/{name}/{serverId} 엔드포인트** `[Must Have]` `[복잡도: 중간]`
+- ✅ **GET /api/characters/{name}/{serverId} 엔드포인트** `[Must Have]` `[복잡도: 중간]`
   - PRD 5.5절 응답 구조: 기본 정보, 통계 (평균/최고 DPS, 치명타율), 많이 사용한 스킬, 최근 기록, DPS 일별 추이
   - 통계 계산: PlayerRecord에서 집계 쿼리 (AVG, MAX)
   - 많이 사용한 스킬: SkillRecord 기준 사용 빈도/평균 기여율 집계
   - DPS 추이: 최근 30일 일별 평균 DPS
 
-- 📋 **캐릭터 프로필 페이지 (`/characters/{name}/{serverId}`)** `[Must Have]` `[복잡도: 높음]`
+- ✅ **캐릭터 프로필 페이지 (`/characters/{name}/{serverId}`)** `[Must Have]` `[복잡도: 높음]`
   - `Pages/Characters/Detail.cshtml` + PageModel
   - 상단 프로필: 캐릭터명, 서버, 직업 아이콘, 전투력, 전투력 점수, 총 기록 수, 최고/평균 DPS
   - DPS 추이 그래프: Chart.js 라인 차트 (최근 30일 일별 평균)
   - 최근 전투 기록 테이블: 날짜, 보스, 던전, DPS, 기여율, 전투 시간 (행 클릭 시 전투 상세 이동)
   - 많이 사용한 스킬 테이블: 스킬명(아이콘), 사용 빈도, 평균 기여율
 
-- 📋 **GET /api/search?q={query} 엔드포인트** `[Must Have]` `[복잡도: 낮음]`
+- ✅ **GET /api/search?q={query} 엔드포인트** `[Must Have]` `[복잡도: 낮음]`
   - PRD 5.7절: 캐릭터 이름 부분 일치 검색 (LIKE '%query%')
   - 결과 최대 10건, 이름/서버/직업 반환
 
-- 📋 **검색 자동완성 UI** `[Should Have]` `[복잡도: 중간]`
+- ✅ **검색 자동완성 UI** `[Should Have]` `[복잡도: 중간]`
   - 네비게이션 바 검색 입력 시 300ms 디바운스 후 `/api/search` 호출
   - 드롭다운으로 결과 표시 (캐릭터명, 서버, 직업 아이콘)
   - 항목 클릭 시 `/characters/{name}/{serverId}` 이동
