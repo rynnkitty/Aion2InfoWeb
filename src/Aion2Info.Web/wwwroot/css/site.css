@@ -262,3 +262,20 @@ a.period-tabs.active {
     background-color: var(--aion-table-hover) !important;
     color: var(--aion-text) !important;
 }
+
+/* ── 전투 상세 페이지 ────────────────────────────────── */
+.player-bar-row {
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    transition: background-color 0.15s;
+}
+
+.player-bar-row:hover,
+.player-bar-row.active-player {
+    background-color: var(--aion-table-hover);
+}
+
+.job-bar-indicator {
+    flex-shrink: 0;
+    border-radius: 2px;
+}
