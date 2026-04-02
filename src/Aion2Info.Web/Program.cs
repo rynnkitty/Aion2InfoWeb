@@ -23,6 +23,7 @@ builder.Services.AddScoped<CombatMergeService>();
 builder.Services.AddScoped<RankingService>();
 builder.Services.AddScoped<RecordDetailService>();
 builder.Services.AddScoped<TimelineService>();
+builder.Services.AddScoped<CharacterProfileService>();
 
 // Razor Pages 등록
 builder.Services.AddRazorPages();
@@ -43,6 +44,7 @@ using (var scope = app.Services.CreateScope())
 app.MapRazorPages();
 app.MapRecordsEndpoints();
 app.MapRankingsEndpoints();
+app.MapCharacterEndpoints();
 
 app.Run();
 
