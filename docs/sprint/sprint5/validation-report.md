@@ -57,6 +57,47 @@
 
 ---
 
+## 3-1. 코드 리뷰 결과 (code-reviewer)
+
+### Critical / High 이슈
+
+없음.
+
+### Medium 이슈 (추후 개선 권장)
+
+**[Medium] CharacterProfileService: N+1 유사 패턴 — 전체 레코드 메모리 로드**
+
+- 위치: `CharacterProfileService.GetProfileAsync()` (19~24번째 줄)
+- 내용: `PlayerRecord`를 `Include(CombatSession).Include(SkillRecords)`와 함께 전체 로드한 후 메모리에서 집계(`Average`, `Max`, `GroupBy`)를 수행합니다. 데이터가 적은 현재는 문제없으나, 캐릭터 전투 기록이 수백 건 이상이 될 경우 메모리 사용량이 커질 수 있습니다.
+- 권장 개선: Sprint 6 성능 최적화 시 `AsSplitQuery()` 적용 및 일부 집계를 DB 쿼리로 이관(`GroupBy(...).Select(g => g.Average(...))` 패턴) 고려.
+
+**[Medium] EF Core MultipleCollectionIncludeWarning**
+
+- 위치: `Include(pr => pr.CombatSession).Include(pr => pr.SkillRecords)` — 복수 컬렉션 Include
+- 내용: EF Core가 단일 쿼리 방식을 사용해 관련 컬렉션을 모두 로드할 때 성능 경고를 발생시킵니다. 현재 SQLite + 소규모 데이터에서는 무해하나 명시적으로 `AsSplitQuery()`를 설정하거나 쿼리를 분리하는 것을 권장합니다.
+
+**[Medium] SearchAsync: SQL LIKE 대소문자 구분**
+
+- 위치: `CharacterProfileService.SearchAsync()` (96~104번째 줄)
+- 내용: EF Core가 SQLite에서 `Contains`를 `LIKE '%query%'`로 변환할 때 한국어 문자는 문제없으나, 영문 캐릭터명 검색 시 대소문자 구분이 SQLite 설정에 따라 달라질 수 있습니다.
+- 권장: SQLite는 기본적으로 ASCII 범위만 LIKE 대소문자 무감도를 지원하므로, 필요하면 `.ToLower()` 정규화 또는 `EF.Functions.Like()` 활용 검토.
+
+### Suggestion (개선 제안)
+
+**[Suggestion] GetCharacterProfile API: URL 경로에 캐릭터명 인코딩**
+
+- 테스트 코드에서 `Uri.EscapeDataString(playerName)`을 올바르게 사용하고 있으나, 캐릭터명에 슬래시(`/`)가 포함되는 경우 라우팅 오류가 발생할 수 있습니다. PRD 상 허용 캐릭터명 범위를 문서화하거나 입력 유효성 검사를 추가하는 것을 권장합니다.
+
+**[Suggestion] DetailModel: 예외 처리 부재**
+
+- `svc.GetProfileAsync()`에서 DB 접근 오류 시 500 오류가 그대로 노출됩니다. try-catch 또는 글로벌 예외 핸들러 추가를 권장합니다.
+
+### 총평
+
+Sprint 5 구현은 계획과 일치하며 코드 구조가 기존 패턴(RankingService, RecordsEndpoints)과 일관됩니다. Critical/High 이슈 없음. Medium 이슈는 현재 프로토타입 단계에서 무해하며 Sprint 6 성능 최적화 단계에서 처리 예정입니다.
+
+---
+
 ## 4. 코드 품질 메모
 
 - EF Core MultipleCollectionInclude 경고 발생 (Sprint 4부터 지속): `QuerySplittingBehavior` 미설정으로 인한 성능 경고. 현재 SQLite 환경에서는 영향 없으나 Sprint 6 최적화 시 `AsSplitQuery()` 적용 권장.
