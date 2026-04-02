@@ -27,5 +27,17 @@ public static class RecordsEndpoints
 
             return Results.Ok(new CombatRecordResponseDto { SessionId = sessionId, Merged = merged });
         });
+
+        app.MapGet("/api/records/{sessionId:int}", async (int sessionId, RecordDetailService svc) =>
+        {
+            var detail = await svc.GetRecordDetailAsync(sessionId);
+            return detail is null ? Results.NotFound() : Results.Ok(detail);
+        }).WithName("GetRecordDetail");
+
+        app.MapGet("/api/records/{sessionId:int}/timeline", async (int sessionId, TimelineService svc) =>
+        {
+            var timeline = await svc.GetTimelineAsync(sessionId);
+            return timeline is null ? Results.NotFound() : Results.Ok(timeline);
+        }).WithName("GetRecordTimeline");
     }
 }

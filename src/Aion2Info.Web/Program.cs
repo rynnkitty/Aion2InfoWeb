@@ -21,6 +21,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // 서비스 등록
 builder.Services.AddScoped<CombatMergeService>();
 builder.Services.AddScoped<RankingService>();
+builder.Services.AddScoped<RecordDetailService>();
+builder.Services.AddScoped<TimelineService>();
 
 // Razor Pages 등록
 builder.Services.AddRazorPages();
