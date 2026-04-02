@@ -1,0 +1,46 @@
+@page
+@model Aion2Info.Web.Pages.Dungeons.IndexModel
+@{
+    ViewData["Title"] = "던전 목록";
+}
+
+<h4 class="mb-4" style="color: var(--aion-accent);">던전 목록</h4>
+
+@if (Model.Dungeons.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">&#x1F3F0;</div>
+        <p>아직 던전 기록이 없습니다.</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var d in Model.Dungeons)
+        {
+            <div class="col-12 col-sm-6 col-lg-4">
+                <a href="/dungeons/@d.DungeonId" class="text-decoration-none">
+                    <div class="card h-100 dungeon-card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-1" style="color: var(--aion-accent);">@d.DungeonName</h5>
+                            <div class="row g-2 mt-1">
+                                <div class="col-6">
+                                    <div class="text-muted small">기록 수</div>
+                                    <div class="fw-semibold">@d.TotalRecords.ToString("N0")건</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted small">평균 클리어</div>
+                                    <div class="fw-semibold">@FormatHelper.FormatTime(d.AvgClearTime)</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="text-muted small">평균 파티 DPS</div>
+                                    <div class="fw-semibold text-warning">@FormatHelper.FormatDps(d.AvgPartyDps)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

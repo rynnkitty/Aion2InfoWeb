@@ -9,7 +9,9 @@ public static class DtoFactory
         string? id = null,
         DateTime? timestamp = null,
         string target = "리카온",
-        List<PlayerUploadDto>? players = null)
+        List<PlayerUploadDto>? players = null,
+        int? dungeonId = null,
+        string? dungeonName = null)
     {
         return new CombatRecordUploadDto
         {
@@ -19,6 +21,8 @@ public static class DtoFactory
             TotalPartyDamage = 1_000_000,
             Target = target,
             TargetMaxHp = 50_000_000,
+            DungeonId = dungeonId,
+            DungeonName = dungeonName,
             Players = players ?? new List<PlayerUploadDto> { CreatePlayer("테스터", 1, isUploader: true) }
         };
     }

@@ -148,7 +148,7 @@
                                 <td class="text-end small" data-damage="@item.TotalDamage">@item.TotalDamage.ToString("N0")</td>
                                 <td class="text-end small">@item.DamagePercent.ToString("F1")%</td>
                                 <td class="text-end small">@item.CritRate.ToString("F1")%</td>
-                                <td class="text-end small text-muted">@TimeSpan.FromSeconds(item.ElapsedSeconds).ToString(@"m\분\ s\초")</td>
+                                <td class="text-end small text-muted">@FormatHelper.FormatTime(item.ElapsedSeconds)</td>
                                 <td class="text-end small text-muted">@item.Timestamp.ToString("MM/dd")</td>
                             </tr>
                         }

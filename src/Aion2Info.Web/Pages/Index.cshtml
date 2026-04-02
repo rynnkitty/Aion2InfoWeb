@@ -98,7 +98,7 @@
                                         <td class="fw-semibold">@r.Target</td>
                                         <td class="text-muted">@r.DungeonName</td>
                                         <td class="text-end" data-dps="@r.TotalPartyDps">@r.TotalPartyDps.ToString("N0")</td>
-                                        <td class="text-end text-muted">@TimeSpan.FromSeconds(r.ElapsedSeconds).ToString(@"m\분\ s\초")</td>
+                                        <td class="text-end text-muted">@FormatHelper.FormatTime(r.ElapsedSeconds)</td>
                                         <td class="text-end text-muted">@r.Timestamp.ToString("MM/dd HH:mm")</td>
                                     </tr>
                                 }

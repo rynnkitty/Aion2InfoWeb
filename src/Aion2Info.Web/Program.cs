@@ -24,6 +24,7 @@ builder.Services.AddScoped<RankingService>();
 builder.Services.AddScoped<RecordDetailService>();
 builder.Services.AddScoped<TimelineService>();
 builder.Services.AddScoped<CharacterProfileService>();
+builder.Services.AddScoped<DungeonService>();
 
 // Razor Pages 등록
 builder.Services.AddRazorPages();
@@ -45,6 +46,7 @@ app.MapRazorPages();
 app.MapRecordsEndpoints();
 app.MapRankingsEndpoints();
 app.MapCharacterEndpoints();
+app.MapDungeonEndpoints();
 
 app.Run();
 
