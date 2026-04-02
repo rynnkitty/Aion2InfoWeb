@@ -20,9 +20,9 @@
 
 | 항목 | 상태 |
 |------|------|
-| 전체 진행률 | 37.5% (Sprint 3/8 완료) |
-| 현재 Phase | Phase 2 진행 중 (Sprint 3 완료) |
-| 다음 마일스톤 | Sprint 4 — 전투 상세 페이지 |
+| 전체 진행률 | 50% (Sprint 4/8 완료) |
+| 현재 Phase | Phase 2 완료 (Sprint 3-4 완료) |
+| 다음 마일스톤 | Sprint 5 — 캐릭터 프로필 + 던전 통계 |
 | 예상 MVP 완료 | Phase 3 종료 시점 (6주차) |
 
 ---
@@ -210,17 +210,17 @@ Phase 4: 품질 개선 + 배포
   - 페이지네이션 UI (50건 단위)
   - 필터 변경 시 URL 쿼리스트링 반영 (북마크 가능)
 
-#### Sprint 4: 전투 상세 페이지 (4주차)
+#### Sprint 4: 전투 상세 페이지 (4주차) — ✅ 완료 (2026-04-02)
 
-- 📋 **GET /api/records/{sessionId} 엔드포인트** `[Must Have]` `[복잡도: 중간]`
+- ✅ **GET /api/records/{sessionId} 엔드포인트** `[Must Have]` `[복잡도: 중간]`
   - PRD 5.3절 응답 구조: 세션 정보 + 플레이어 목록 (스킬, 버프 포함)
   - Include 로딩: PlayerRecord → SkillRecord, BuffRecord + BossDebuffRecord
 
-- 📋 **GET /api/records/{sessionId}/timeline 엔드포인트** `[Must Have]` `[복잡도: 낮음]`
+- ✅ **GET /api/records/{sessionId}/timeline 엔드포인트** `[Must Have]` `[복잡도: 낮음]`
   - PRD 5.4절 응답 구조: 초별 플레이어 DPS 데이터
   - TimelineEntry의 PlayersJson 파싱하여 구조화된 응답 반환
 
-- 📋 **전투 상세 페이지 (`/records/{id}`)** `[Must Have]` `[복잡도: 높음]`
+- ✅ **전투 상세 페이지 (`/records/{id}`)** `[Must Have]` `[복잡도: 높음]`
   - `Pages/Records/Detail.cshtml` + PageModel
   - 상단 요약: 보스명, 던전명, 전투 시간, 파티 전체 DPS, 날짜
   - DPS 바 차트: 플레이어별 가로 바 (직업별 색상, 이름, DPS, 기여율%, 전투력)
