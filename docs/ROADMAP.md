@@ -20,9 +20,9 @@
 
 | 항목 | 상태 |
 |------|------|
-| 전체 진행률 | 62.5% (Sprint 5/8 완료) |
-| 현재 Phase | Phase 3 진행 중 (Sprint 5 완료) |
-| 다음 마일스톤 | Sprint 6 — 던전 통계 + 숫자 포맷팅 + 마무리 |
+| 전체 진행률 | 75% (Sprint 6/8 완료) |
+| 현재 Phase | Phase 3 완료 (Sprint 6 완료) |
+| 다음 마일스톤 | Sprint 7 — 성능 최적화 + 반응형 디자인 |
 | 예상 MVP 완료 | Phase 3 종료 시점 (6주차) |
 
 ---
@@ -322,26 +322,26 @@ Phase 4: 품질 개선 + 배포
   - 항목 클릭 시 `/characters/{name}/{serverId}` 이동
   - 결과 없을 때 "검색 결과 없음" 메시지
 
-#### Sprint 6: 던전 통계 + 숫자 포맷팅 + 마무리 (6주차)
+#### Sprint 6: 던전 통계 + 숫자 포맷팅 + 마무리 (6주차) — ✅ 완료 (2026-04-02)
 
-- 📋 **GET /api/dungeons/{dungeonId}/stats 엔드포인트** `[Must Have]` `[복잡도: 중간]`
+- ✅ **GET /api/dungeons/{dungeonId}/stats 엔드포인트** `[Must Have]` `[복잡도: 중간]`
   - PRD 5.6절 응답 구조: 던전명, 총 기록 수, 평균 클리어 타임, 평균 파티 DPS
   - 직업 분포: PlayerRecord의 Character.JobCode 기준 비율 계산
   - Top 기록: 빠른 클리어 Top 10 (ElapsedSeconds ASC)
   - 보스 목록: 해당 던전의 고유 Target 목록 + 각 보스별 기록 수/평균 클리어 타임
 
-- 📋 **던전 목록 페이지 (`/dungeons`)** `[Must Have]` `[복잡도: 중간]`
+- ✅ **던전 목록 페이지 (`/dungeons`)** `[Must Have]` `[복잡도: 중간]`
   - `Pages/Dungeons/Index.cshtml` + PageModel
   - 카드 레이아웃: 던전명, 총 기록 수, 평균 클리어 타임, 평균 파티 DPS
   - 카드 클릭 시 `/dungeons/{dungeonId}` 이동
 
-- 📋 **던전 상세 페이지 (`/dungeons/{dungeonId}`)** `[Must Have]` `[복잡도: 중간]`
+- ✅ **던전 상세 페이지 (`/dungeons/{dungeonId}`)** `[Must Have]` `[복잡도: 중간]`
   - `Pages/Dungeons/Detail.cshtml` + PageModel
   - 보스별 기록 통계 테이블
   - 직업 분포 도넛 차트 (Chart.js)
   - 빠른 클리어 Top 10 테이블
 
-- 📋 **숫자 포맷팅 완성** `[Must Have]` `[복잡도: 낮음]`
+- ✅ **숫자 포맷팅 완성** `[Must Have]` `[복잡도: 낮음]`
   - PRD 10.4절 포맷 전체 적용: DPS(520만), 피해량(24억), 비율(35.5%), 시간(3분 4초)
   - C# 서버사이드 포맷 헬퍼 + JavaScript 클라이언트사이드 포맷 함수 통일
 

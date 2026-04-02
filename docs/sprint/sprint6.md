@@ -1092,3 +1092,10 @@ git commit -m "chore: Sprint 6 최종 정리 — 전체 빌드 및 테스트 통
 - **FormatHelper 적용 범위:** `_ViewImports.cshtml`에 using 추가로 전체 Pages에 일괄 적용. 개별 페이지에 중복 using 불필요.
 - **DungeonId = null인 CombatSession 처리:** 던전 목록/통계에서는 `DungeonId != null` 필터로 제외 (PRD 11.1절 "DungeonId = null → 필드 카테고리"는 Sprint 8 대상).
 - **TopRecords 클릭 → /records/{id}:** 기존 Records/Detail 라우트 (`/records/{sessionId}`) 활용.
+
+---
+
+## 검증 결과
+
+- [검증 보고서](sprint6/validation-report.md)
+- [배포 체크리스트](sprint6/deploy.md)
