@@ -24,12 +24,15 @@
                         <a class="nav-link" asp-page="/Rankings/Index">랭킹</a>
                     </li>
                 </ul>
-                <!-- 검색 바 (Phase 3 자동완성 미구현) -->
-                <form class="d-flex" method="get" action="/characters">
-                    <input class="form-control me-2 aion-search" type="search" name="q"
-                           placeholder="캐릭터 이름 검색..." aria-label="Search" />
-                    <button class="btn btn-outline-warning" type="submit">검색</button>
-                </form>
+                <!-- 검색 바 (자동완성 드롭다운) -->
+                <div class="position-relative">
+                    <form class="d-flex" method="get" action="/characters/search" autocomplete="off">
+                        <input id="navSearchInput" class="form-control me-2 aion-search" type="search" name="q"
+                               placeholder="캐릭터 이름 검색..." aria-label="캐릭터 검색" />
+                        <button class="btn btn-outline-warning" type="submit">검색</button>
+                    </form>
+                    <div id="searchDropdown" class="search-dropdown d-none"></div>
+                </div>
             </div>
         </div>
     </nav>
@@ -48,5 +51,60 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
     <script src="~/js/utils.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script>
+    // ── 네비게이션 검색 자동완성 ────────────────────────────────────
+    (function () {
+        const input = document.getElementById('navSearchInput');
+        const dropdown = document.getElementById('searchDropdown');
+        if (!input || !dropdown) return;
+
+        const JOB_NAMES = ['검성','궁성','마도성','살성','정령성','성직자','성악사','투사'];
+        let timer = null;
+
+        input.addEventListener('input', () => {
+            clearTimeout(timer);
+            const q = input.value.trim();
+            if (!q) { closeDropdown(); return; }
+            timer = setTimeout(() => fetchSearch(q), 300);
+        });
+
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeDropdown();
+        });
+
+        document.addEventListener('click', e => {
+            if (!input.contains(e.target) && !dropdown.contains(e.target))
+                closeDropdown();
+        });
+
+        async function fetchSearch(q) {
+            try {
+                const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+                if (!res.ok) return;
+                renderDropdown(await res.json());
+            } catch { closeDropdown(); }
+        }
+
+        function renderDropdown(results) {
+            if (!results || results.length === 0) {
+                dropdown.innerHTML = '<div class="search-dropdown-empty">검색 결과 없음</div>';
+            } else {
+                dropdown.innerHTML = results.map(r => {
+                    const href = '/characters/' + encodeURIComponent(r.name) + '/' + r.serverId;
+                    return `<a class="search-dropdown-item job-${r.jobCode}" href="${href}">
+                        <span class="fw-semibold">${r.name}</span>
+                        <span class="text-muted small ms-2">${r.serverName} · ${JOB_NAMES[r.jobCode] ?? r.jobName}</span>
+                    </a>`;
+                }).join('');
+            }
+            dropdown.classList.remove('d-none');
+        }
+
+        function closeDropdown() {
+            dropdown.classList.add('d-none');
+            dropdown.innerHTML = '';
+        }
+    })();
+    </script>
 </body>
 </html>
