@@ -28,8 +28,9 @@ public class RankingService
             _         => (DateTime?)null,
         };
 
-        // 기본 쿼리: PlayerRecord + Character + CombatSession
+        // 기본 쿼리: PlayerRecord + Character + CombatSession (조회 전용이므로 AsNoTracking 적용)
         var q = _db.PlayerRecords
+            .AsNoTracking()
             .Include(pr => pr.Character)
             .Include(pr => pr.CombatSession)
             .Where(pr => pr.CombatSession.ElapsedSeconds >= 1) // 즉사 전투 제외
