@@ -586,15 +586,22 @@ dotnet build
 
 ## 완료 기준 (Definition of Done)
 
-- ⬜ `dotnet build` 성공, 컴파일 에러/경고 없음
-- ⬜ `dotnet ef database update` 성공 — `AddPerformanceIndexes` 마이그레이션 적용 완료
-- ⬜ `dotnet test` 전체 통과 (`failed 0`) — 신규 CORS 테스트 포함
-- ⬜ 복합 인덱스 3종 DB에 반영 (`IX_PlayerRecord_CharacterId_Dps`, `IX_CombatSession_DungeonId_Timestamp`, `IX_Character_Name`)
-- ⬜ 전체 서비스 조회 쿼리에 `AsNoTracking()` 적용 확인
-- ⬜ `POST /api/records` OPTIONS 요청에 CORS 헤더 포함
-- ⬜ 모바일 (`375px`) / 태블릿 (`900px`) / PC (`1400px`) 3개 viewpoint에서 레이아웃 정상 확인
-- ⬜ 모바일에서 테이블 가로 스크롤 정상 동작 확인
-- ⬜ 모바일에서 타임라인 차트 가로 스크롤 정상 동작 확인
+- ✅ `dotnet build` 성공, 컴파일 에러/경고 없음
+- ✅ `dotnet ef database update` 성공 — `AddPerformanceIndexes` 마이그레이션 적용 완료
+- ✅ `dotnet test` 전체 통과 (`failed 0`) — 신규 CORS 테스트 포함 (23/23 통과)
+- ✅ 복합 인덱스 3종 DB에 반영 (`IX_PlayerRecord_CharacterId_Dps`, `IX_CombatSession_DungeonId_Timestamp`, `IX_Character_Name`)
+- ✅ 전체 서비스 조회 쿼리에 `AsNoTracking()` 적용 확인
+- ✅ `POST /api/records` OPTIONS 요청에 CORS 헤더 포함 (테스트 검증)
+- ⬜ 모바일 (`375px`) / 태블릿 (`900px`) / PC (`1400px`) 3개 viewpoint에서 레이아웃 정상 확인 (수동 검증 필요)
+- ⬜ 모바일에서 테이블 가로 스크롤 정상 동작 확인 (수동 검증 필요)
+- ⬜ 모바일에서 타임라인 차트 가로 스크롤 정상 동작 확인 (수동 검증 필요)
+
+---
+
+## 검증 결과
+
+- [검증 보고서 (Playwright Report)](sprint7/playwright-report.md)
+- [배포 체크리스트](sprint7/deploy.md)
 
 ---
 

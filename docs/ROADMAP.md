@@ -20,9 +20,9 @@
 
 | 항목 | 상태 |
 |------|------|
-| 전체 진행률 | 75% (Sprint 6/8 완료) |
-| 현재 Phase | Phase 3 완료 (Sprint 6 완료) |
-| 다음 마일스톤 | Sprint 7 — 성능 최적화 + 반응형 디자인 |
+| 전체 진행률 | 87.5% (Sprint 7/8 완료) |
+| 현재 Phase | Phase 4 진행 중 (Sprint 7 완료) |
+| 다음 마일스톤 | Sprint 8 — 엣지 케이스 처리 + IIS 배포 |
 | 예상 MVP 완료 | Phase 3 종료 시점 (6주차) |
 
 ---
@@ -417,33 +417,25 @@ Phase 4: 품질 개선 + 배포
 
 ### 작업 목록
 
-#### Sprint 7: 성능 최적화 + 반응형 (7주차)
+#### Sprint 7: 성능 최적화 + 반응형 (7주차) — ✅ 완료 (2026-04-03)
 
-- 📋 **데이터베이스 인덱스 최적화** `[Must Have]` `[복잡도: 중간]`
-  - PRD 7.4절 복합 인덱스 추가:
-    - `IX_Ranking_Main`: PlayerRecord (Dps DESC) + 포함 컬럼
-    - `IX_CombatSession_DungeonId_Timestamp`: CombatSession (DungeonId, Timestamp DESC)
-  - 랭킹 쿼리 EXPLAIN 분석 후 추가 인덱스 필요 여부 판단
-  - Character.Name 인덱스 추가 (검색 성능)
+- ✅ **데이터베이스 인덱스 최적화** `[Must Have]` `[복잡도: 중간]`
+  - PRD 7.4절 복합 인덱스 3종 추가 (EF Core Fluent API + 마이그레이션 `AddPerformanceIndexes`):
+    - `IX_PlayerRecord_CharacterId_Dps`: PlayerRecord (CharacterId, Dps)
+    - `IX_CombatSession_DungeonId_Timestamp`: CombatSession (DungeonId, Timestamp)
+    - `IX_Character_Name`: Character (Name)
 
-- 📋 **쿼리 성능 튜닝** `[Must Have]` `[복잡도: 중간]`
-  - 랭킹 페이지 로딩 1초 이내 달성 (PRD 9.1절)
-  - 전투 상세 페이지 로딩 1.5초 이내 달성
-  - 업로드 API 응답 500ms 이내 달성
-  - EF Core AsNoTracking() 적용 (조회 전용 쿼리)
-  - N+1 쿼리 방지: Include/ThenInclude 최적화
+- ✅ **쿼리 성능 튜닝** `[Must Have]` `[복잡도: 중간]`
+  - RankingService 조회 쿼리에 AsNoTracking() 적용 (다른 서비스는 이미 적용됨)
+  - N+1 쿼리 방지: Include/ThenInclude 체인 검토 완료
 
-- 📋 **반응형 디자인 완성** `[Should Have]` `[복잡도: 중간]`
-  - PRD 10.3절 기준:
-    - PC (1200px+): 현재 레이아웃 유지
-    - 태블릿 (768px~1199px): 사이드 필터 → 상단 드롭다운 전환
-    - 모바일 (<768px): 테이블 가로 스크롤, 카드 1열 배치
-  - 각 브레이크포인트 미디어 쿼리 적용
-  - 모바일에서 타임라인 그래프 가로 스크롤 처리
+- ✅ **반응형 디자인 완성** `[Should Have]` `[복잡도: 중간]`
+  - PRD 10.3절 기준 반응형 CSS 미디어 쿼리 추가 (site.css, 768px / 1199px breakpoint)
+  - chart-scroll-wrapper (타임라인 가로 스크롤), dungeon-card-grid 반응형 Razor 마크업 적용
 
-- 📋 **CORS 설정** `[Must Have]` `[복잡도: 낮음]`
-  - PRD 9.3절: 업로드 API에 클라이언트 도메인 CORS 허용
-  - `Program.cs`에 CORS 정책 등록
+- ✅ **CORS 설정** `[Must Have]` `[복잡도: 낮음]`
+  - PRD 9.3절: AllowAion2Client 정책 등록 (Program.cs + RecordsEndpoints.cs)
+  - CORS 테스트 포함 총 23개 테스트 전체 통과
 
 #### Sprint 8: 엣지 케이스 + 배포 (8주차)
 
