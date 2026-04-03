@@ -320,3 +320,72 @@ a.period-tabs.active {
     flex-shrink: 0;
     border-radius: 2px;
 }
+
+/* =============================================================
+   반응형 디자인 — 3단계 Breakpoint (PRD 10.3절)
+   PC: 1200px+ | 태블릿: 768px~1199px | 모바일: <768px
+   ============================================================= */
+
+/* 태블릿 (768px ~ 1199px) */
+@media (max-width: 1199px) {
+    /* 랭킹 페이지 사이드 필터 패널 숨김 — 상단 드롭다운으로 대체 */
+    .filter-sidebar {
+        display: none !important;
+    }
+    .filter-topbar {
+        display: flex !important;
+    }
+
+    /* 던전 카드 2열 유지 */
+    .dungeon-card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* 차트 높이 축소 */
+    .chart-container {
+        height: 280px;
+    }
+}
+
+/* 모바일 (<768px) */
+@media (max-width: 767px) {
+    /* 네비게이션 바 브랜드 폰트 축소 */
+    .navbar-brand {
+        font-size: 1rem;
+    }
+
+    /* 던전 카드 1열 배치 */
+    .dungeon-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* 타임라인 차트 가로 스크롤 처리 */
+    .chart-scroll-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .chart-scroll-wrapper canvas {
+        min-width: 600px;
+    }
+
+    /* 통계 카드 폰트 축소 */
+    .stat-value {
+        font-size: 1.25rem;
+    }
+
+    /* 필터 상단 드롭다운 전체 너비 */
+    .filter-topbar .form-select {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    /* 테이블 내 텍스트 축소 */
+    .table {
+        font-size: 0.85rem;
+    }
+
+    /* 페이지 제목 축소 */
+    h1.page-title {
+        font-size: 1.4rem;
+    }
+}
