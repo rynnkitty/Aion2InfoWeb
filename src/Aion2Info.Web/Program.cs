@@ -29,6 +29,21 @@ builder.Services.AddScoped<DungeonService>();
 // Razor Pages 등록
 builder.Services.AddRazorPages();
 
+// CORS 정책 — Aion2DPSViewer 클라이언트 허용 (PRD 9.3절)
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAion2Client", policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:3000",        // 개발용
+                "https://aion2info.example.com" // 프로덕션 (실제 도메인으로 교체)
+            )
+            .WithMethods("POST", "OPTIONS")
+            .WithHeaders("Content-Type", "Authorization");
+    });
+});
+
 var app = builder.Build();
 
 // SQLite DB 초기화 — 테스트 환경은 EnsureCreated, 그 외는 Migrate
@@ -41,6 +56,8 @@ using (var scope = app.Services.CreateScope())
         db.Database.Migrate();
     db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
 }
+
+app.UseCors();
 
 app.MapRazorPages();
 app.MapRecordsEndpoints();

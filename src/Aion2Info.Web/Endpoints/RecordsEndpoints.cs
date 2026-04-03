@@ -26,7 +26,7 @@ public static class RecordsEndpoints
                 return Results.Conflict(new ErrorResponseDto { Error = "같은 업로더가 이미 이 전투를 업로드했습니다." });
 
             return Results.Ok(new CombatRecordResponseDto { SessionId = sessionId, Merged = merged });
-        });
+        }).RequireCors("AllowAion2Client");
 
         app.MapGet("/api/records/{sessionId:int}", async (int sessionId, RecordDetailService svc) =>
         {
