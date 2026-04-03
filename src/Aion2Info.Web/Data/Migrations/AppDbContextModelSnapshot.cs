@@ -121,6 +121,9 @@ namespace Aion2Info.Web.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .HasDatabaseName("IX_Character_Name");
+
                     b.HasIndex("Name", "ServerId")
                         .IsUnique()
                         .HasDatabaseName("IX_Character_Name_ServerId");
@@ -174,6 +177,9 @@ namespace Aion2Info.Web.Data.Migrations
                     b.HasIndex("Timestamp")
                         .HasDatabaseName("IX_CombatSession_Timestamp");
 
+                    b.HasIndex("DungeonId", "Timestamp")
+                        .HasDatabaseName("IX_CombatSession_DungeonId_Timestamp");
+
                     b.ToTable("CombatSessions");
                 });
 
@@ -226,6 +232,9 @@ namespace Aion2Info.Web.Data.Migrations
 
                     b.HasIndex("Dps")
                         .HasDatabaseName("IX_PlayerRecord_Dps");
+
+                    b.HasIndex("CharacterId", "Dps")
+                        .HasDatabaseName("IX_PlayerRecord_CharacterId_Dps");
 
                     b.ToTable("PlayerRecords");
                 });

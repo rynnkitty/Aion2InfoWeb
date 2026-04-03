@@ -23,6 +23,9 @@ public class AppDbContext : DbContext
             entity.HasIndex(e => e.Timestamp).HasDatabaseName("IX_CombatSession_Timestamp");
             entity.HasIndex(e => e.DungeonId).HasDatabaseName("IX_CombatSession_DungeonId");
             entity.HasIndex(e => e.Target).HasDatabaseName("IX_CombatSession_Target");
+            // 던전별 최신순 조회 최적화 (PRD 7.4절)
+            entity.HasIndex(e => new { e.DungeonId, e.Timestamp })
+                  .HasDatabaseName("IX_CombatSession_DungeonId_Timestamp");
         });
 
         // === Character ===
@@ -31,6 +34,8 @@ public class AppDbContext : DbContext
             entity.HasIndex(e => new { e.Name, e.ServerId })
                   .IsUnique()
                   .HasDatabaseName("IX_Character_Name_ServerId");
+            // 검색 LIKE 쿼리 최적화 (PRD 5.5절)
+            entity.HasIndex(e => e.Name).HasDatabaseName("IX_Character_Name");
         });
 
         // === PlayerRecord ===
@@ -39,6 +44,9 @@ public class AppDbContext : DbContext
             entity.HasIndex(e => e.CombatSessionId).HasDatabaseName("IX_PlayerRecord_CombatSessionId");
             entity.HasIndex(e => e.CharacterId).HasDatabaseName("IX_PlayerRecord_CharacterId");
             entity.HasIndex(e => e.Dps).HasDatabaseName("IX_PlayerRecord_Dps");
+            // 랭킹 쿼리 최적화 (PRD 7.4절 IX_Ranking_Main)
+            entity.HasIndex(e => new { e.CharacterId, e.Dps })
+                  .HasDatabaseName("IX_PlayerRecord_CharacterId_Dps");
 
             entity.HasOne(e => e.CombatSession)
                   .WithMany(s => s.PlayerRecords)
