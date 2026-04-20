@@ -1,0 +1,122 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "홈";
+}
+
+<!-- 히어로 섹션 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <h1 class="aion-brand mb-2" style="font-size: 2rem;">Aion2Info</h1>
+                <p class="text-muted mb-3">Aion2 전투 기록 분석 및 랭킹</p>
+                <form class="d-flex justify-content-center" method="get" action="/characters">
+                    <input class="form-control aion-search me-2" style="max-width: 360px;"
+                           type="search" name="q" placeholder="캐릭터 이름 검색..." />
+                    <button class="btn btn-warning" type="submit">검색</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- 주간 Top DPS -->
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">주간 Top DPS</div>
+            <div class="card-body p-0">
+                @if (Model.WeeklyTopDps.Count == 0)
+                {
+                    <div class="empty-state">
+                        <div class="empty-icon">&#x1F4CA;</div>
+                        <p>이번 주 기록이 없습니다.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @for (int i = 0; i < Model.WeeklyTopDps.Count; i++)
+                        {
+                            var item = Model.WeeklyTopDps[i];
+                            <a href="/records/@item.SessionId"
+                               class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3"
+                               style="background: transparent; border-color: var(--aion-border);">
+                                <span class="rank-badge @(i < 3 ? $"rank-{i+1}" : "rank-other")">@(i + 1)</span>
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-semibold text-truncate">
+                                        <span class="job-@item.JobCode">@item.CharacterName</span>
+                                        <small class="text-muted ms-1">(@item.ServerName)</small>
+                                    </div>
+                                    <small class="text-muted">@item.Target</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="job-@item.JobCode fw-bold" data-dps="@item.Dps">@item.Dps.ToString("N0")</div>
+                                    <small class="text-muted">DPS</small>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- 최근 업로드 -->
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>최근 업로드</span>
+                <a href="/rankings" class="btn btn-sm btn-outline-warning">전체 랭킹 보기</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.RecentRecords.Count == 0)
+                {
+                    <div class="empty-state">
+                        <div class="empty-icon">&#x1F5C2;</div>
+                        <p>아직 업로드된 전투 기록이 없습니다.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>보스</th>
+                                    <th>던전</th>
+                                    <th class="text-end">파티 DPS</th>
+                                    <th class="text-end">전투 시간</th>
+                                    <th class="text-end">날짜</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.RecentRecords)
+                                {
+                                    <tr onclick="location.href='/records/@r.SessionId'" style="cursor:pointer">
+                                        <td class="fw-semibold">@r.Target</td>
+                                        <td class="text-muted">@r.DungeonName</td>
+                                        <td class="text-end" data-dps="@r.TotalPartyDps">@r.TotalPartyDps.ToString("N0")</td>
+                                        <td class="text-end text-muted">@FormatHelper.FormatTime(r.ElapsedSeconds)</td>
+                                        <td class="text-end text-muted">@r.Timestamp.ToString("MM/dd HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// utils.js 로드 후 DPS 숫자 포맷팅 적용
+document.querySelectorAll('[data-dps]').forEach(el => {
+    const val = parseInt(el.dataset.dps);
+    if (!isNaN(val)) el.textContent = formatDps(val);
+});
+</script>
+}
