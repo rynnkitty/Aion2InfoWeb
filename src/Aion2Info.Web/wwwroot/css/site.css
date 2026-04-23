@@ -1,0 +1,264 @@
+/* ============================================================
+   Aion2Info — FFLogs 스타일 다크 테마
+   PRD 10.1절 색상 코드 기준
+   ============================================================ */
+
+/* CSS 변수 정의 */
+:root {
+    --aion-bg-primary:   #1a1a2e;
+    --aion-bg-secondary: #16213e;
+    --aion-bg-card:      #1e1e3a;
+    --aion-accent:       #f39c12;
+    --aion-accent-hover: #e67e22;
+    --aion-text:         #e0e0e0;
+    --aion-text-muted:   #8888aa;
+    --aion-border:       #2d2d5e;
+    --aion-table-hover:  #252550;
+}
+
+/* Bootstrap 5 다크 모드 변수 오버라이드 */
+[data-bs-theme="dark"] {
+    --bs-body-bg:          var(--aion-bg-primary);
+    --bs-body-color:       var(--aion-text);
+    --bs-card-bg:          var(--aion-bg-card);
+    --bs-border-color:     var(--aion-border);
+    --bs-table-bg:         var(--aion-bg-card);
+    --bs-table-hover-bg:   var(--aion-table-hover);
+    --bs-link-color:       var(--aion-accent);
+    --bs-link-hover-color: var(--aion-accent-hover);
+}
+
+/* 전체 배경 */
+body {
+    background-color: var(--aion-bg-primary);
+    color: var(--aion-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 네비게이션 바 */
+.aion-navbar {
+    background-color: var(--aion-bg-card) !important;
+    border-bottom: 1px solid var(--aion-border);
+    padding: 0.75rem 0;
+}
+
+.aion-brand {
+    color: var(--aion-accent) !important;
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+}
+
+.aion-brand:hover {
+    color: var(--aion-accent-hover) !important;
+}
+
+.aion-navbar .nav-link {
+    color: var(--aion-text) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: color 0.15s;
+}
+
+.aion-navbar .nav-link:hover,
+.aion-navbar .nav-link.active {
+    color: var(--aion-accent) !important;
+}
+
+/* 검색 바 */
+.aion-search {
+    background-color: var(--aion-bg-secondary) !important;
+    border-color: var(--aion-border) !important;
+    color: var(--aion-text) !important;
+    min-width: 220px;
+}
+
+.aion-search:focus {
+    border-color: var(--aion-accent) !important;
+    box-shadow: 0 0 0 0.2rem rgba(243, 156, 18, 0.25) !important;
+}
+
+/* 카드 */
+.card {
+    background-color: var(--aion-bg-card);
+    border: 1px solid var(--aion-border);
+}
+
+.card-header {
+    background-color: var(--aion-bg-secondary);
+    border-bottom: 1px solid var(--aion-border);
+    font-weight: 600;
+    color: var(--aion-accent);
+}
+
+/* 테이블 */
+.table {
+    --bs-table-bg:        var(--aion-bg-card);
+    --bs-table-color:     var(--aion-text);
+    --bs-table-border-color: var(--aion-border);
+    --bs-table-hover-bg:  var(--aion-table-hover);
+}
+
+.table thead th {
+    background-color: var(--aion-bg-secondary);
+    color: var(--aion-text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--aion-accent);
+    white-space: nowrap;
+}
+
+.table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.1s;
+}
+
+.table tbody tr:hover {
+    background-color: var(--aion-table-hover) !important;
+}
+
+/* 순위 배지 */
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.rank-1     { background-color: #ffd700; color: #1a1a2e; }
+.rank-2     { background-color: #c0c0c0; color: #1a1a2e; }
+.rank-3     { background-color: #cd7f32; color: #1a1a2e; }
+.rank-other { background-color: var(--aion-bg-secondary); color: var(--aion-text-muted); }
+
+/* 페이지네이션 */
+.pagination .page-link {
+    background-color: var(--aion-bg-card);
+    border-color: var(--aion-border);
+    color: var(--aion-text);
+}
+
+.pagination .page-link:hover {
+    background-color: var(--aion-table-hover);
+    color: var(--aion-accent);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--aion-accent);
+    border-color: var(--aion-accent);
+    color: #1a1a2e;
+}
+
+/* 푸터 */
+.aion-footer {
+    background-color: var(--aion-bg-card);
+    border-top: 1px solid var(--aion-border);
+    color: var(--aion-text-muted);
+    font-size: 0.85rem;
+}
+
+/* 필터 패널 */
+.filter-panel {
+    background-color: var(--aion-bg-card);
+    border: 1px solid var(--aion-border);
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+/* 기간 필터 탭 */
+.period-tabs .nav-link,
+a.period-tabs {
+    color: var(--aion-text-muted);
+    border: 1px solid var(--aion-border);
+    margin-right: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    border-radius: 0.25rem;
+    text-decoration: none;
+    transition: all 0.15s;
+}
+
+.period-tabs .nav-link.active,
+a.period-tabs.active {
+    background-color: var(--aion-accent);
+    border-color: var(--aion-accent);
+    color: #1a1a2e;
+    font-weight: 600;
+}
+
+/* ============================================================
+   직업별 색상 클래스 (PRD 10.2절)
+   ============================================================ */
+.job-0     { color: #c79c6e; } /* 검성 Warrior */
+.job-1     { color: #abd473; } /* 궁성 Archer */
+.job-2     { color: #69ccf0; } /* 마도성 Sorcerer */
+.job-3     { color: #fff569; } /* 살성 Assassin */
+.job-4     { color: #ff7d0a; } /* 정령성 Spiritmaster */
+.job-5     { color: #ffffff; } /* 성직자 Cleric */
+.job-6     { color: #aaaaff; } /* 성악사 Chanter */
+.job-7     { color: #c0c0c0; } /* 투사 Gladiator */
+.job-unknown { color: var(--aion-text-muted); }
+
+/* 직업 배경색 (DPS 바용) */
+.job-bg-0 { background-color: #c79c6e; }
+.job-bg-1 { background-color: #abd473; }
+.job-bg-2 { background-color: #69ccf0; }
+.job-bg-3 { background-color: #fff569; }
+.job-bg-4 { background-color: #ff7d0a; }
+.job-bg-5 { background-color: #ffffff; }
+.job-bg-6 { background-color: #aaaaff; }
+.job-bg-7 { background-color: #c0c0c0; }
+
+/* 직업 토글 버튼 (랭킹 필터) */
+.job-toggle {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--aion-border);
+    background-color: var(--aion-bg-secondary);
+    color: var(--aion-text-muted);
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+}
+
+.job-toggle:hover,
+.job-toggle.active {
+    border-color: var(--aion-accent);
+    background-color: rgba(243, 156, 18, 0.15);
+    color: var(--aion-accent);
+}
+
+/* 빈 상태 메시지 */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--aion-text-muted);
+}
+
+.empty-state .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .table-responsive { overflow-x: auto; }
+    .filter-panel .row > div { margin-bottom: 0.5rem; }
+}
+
+/* list-group 다크 테마 보정 */
+.list-group-item-action:hover,
+.list-group-item-action:focus {
+    background-color: var(--aion-table-hover) !important;
+    color: var(--aion-text) !important;
+}
