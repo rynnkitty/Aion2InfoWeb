@@ -1,1 +1,14 @@
 .claude/settings.local.json
+
+# .NET
+bin/
+obj/
+
+# SQLite DB
+*.db
+*.db-shm
+*.db-wal
+
+# IDE
+.vs/
+*.user
