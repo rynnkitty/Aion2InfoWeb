@@ -1,0 +1,174 @@
+@page "/dungeons/{dungeonId:int}"
+@model Aion2Info.Web.Pages.Dungeons.DetailModel
+@{
+    ViewData["Title"] = Model.Stats!.DungeonName;
+    var stats = Model.Stats!;
+}
+
+<!-- 헤더 -->
+<div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/dungeons" class="btn btn-outline-secondary btn-sm">&larr; 목록</a>
+    <h4 class="mb-0" style="color: var(--aion-accent);">@stats.DungeonName</h4>
+</div>
+
+<!-- 요약 카드 -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body py-3">
+                <div class="text-muted small">총 기록 수</div>
+                <div class="fs-5 fw-bold">@stats.TotalRecords.ToString("N0")건</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body py-3">
+                <div class="text-muted small">평균 클리어 타임</div>
+                <div class="fs-5 fw-bold">@FormatHelper.FormatTime(stats.AvgClearTime)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body py-3">
+                <div class="text-muted small">평균 파티 DPS</div>
+                <div class="fs-5 fw-bold text-warning">@FormatHelper.FormatDps(stats.AvgPartyDps)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body py-3">
+                <div class="text-muted small">보스 종류</div>
+                <div class="fs-5 fw-bold">@(stats.BossStats.Count)종</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- 직업 분포 도넛 차트 -->
+    <div class="col-12 col-md-5">
+        <div class="card h-100">
+            <div class="card-header">직업 분포</div>
+            <div class="card-body d-flex justify-content-center align-items-center">
+                @if (stats.JobDistribution.Count == 0)
+                {
+                    <span class="text-muted small">데이터 없음</span>
+                }
+                else
+                {
+                    <canvas id="jobChart" style="max-height:280px;"></canvas>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- 보스별 기록 통계 -->
+    <div class="col-12 col-md-7">
+        <div class="card h-100">
+            <div class="card-header">보스별 통계</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>보스</th>
+                                <th class="text-end">기록 수</th>
+                                <th class="text-end">평균 클리어</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var boss in stats.BossStats)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@boss.Target</td>
+                                    <td class="text-end">@boss.RecordCount.ToString("N0")건</td>
+                                    <td class="text-end text-muted">@FormatHelper.FormatTime(boss.AvgClearTime)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 빠른 클리어 Top 10 -->
+<div class="card">
+    <div class="card-header">빠른 클리어 Top 10</div>
+    <div class="card-body p-0">
+        @if (stats.TopRecords.Count == 0)
+        {
+            <div class="empty-state"><p>기록이 없습니다.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">#</th>
+                            <th>보스</th>
+                            <th class="text-end">클리어 타임</th>
+                            <th class="text-end">파티 DPS</th>
+                            <th class="text-end">날짜</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{int rank = 1;}
+                        @foreach (var rec in stats.TopRecords)
+                        {
+                            <tr onclick="location.href='/records/@rec.SessionId'" style="cursor:pointer;">
+                                <td>
+                                    <span class="rank-badge @(rank <= 3 ? $"rank-{rank}" : "rank-other")">@rank</span>
+                                </td>
+                                <td class="fw-semibold">@rec.Target</td>
+                                <td class="text-end fw-semibold text-warning">@FormatHelper.FormatTime(rec.ElapsedSeconds)</td>
+                                <td class="text-end">@FormatHelper.FormatDps(rec.PartyDps)</td>
+                                <td class="text-end text-muted small">@rec.Timestamp.ToString("MM/dd")</td>
+                            </tr>
+                            rank++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+@if (stats.JobDistribution.Count > 0)
+{
+    var jobColors = new[] { "#6c757d","#0d6efd","#6f42c1","#d63384","#dc3545","#fd7e14","#ffc107","#20c997" };
+    <script>
+    (function () {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(stats.JobDistribution.Select(j => j.JobName)));
+        const data   = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(stats.JobDistribution.Select(j => j.Percent)));
+        const colors = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            stats.JobDistribution.Select(j => jobColors[Math.Abs(j.JobCode) % jobColors.Length])
+        ));
+
+        new Chart(document.getElementById('jobChart'), {
+            type: 'doughnut',
+            data: {
+                labels,
+                datasets: [{ data, backgroundColor: colors, borderWidth: 1 }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'right', labels: { color: '#ccc', boxWidth: 14, font: { size: 12 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.label}: ${ctx.parsed.toFixed(1)}%`
+                        }
+                    }
+                }
+            }
+        });
+    })();
+    </script>
+}
+}

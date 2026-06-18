@@ -1,0 +1,392 @@
+@page "/records/{id:int}"
+@model Aion2Info.Web.Pages.Records.DetailModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Record is not null
+        ? $"{Model.Record.Target} — {Model.Record.DungeonName ?? "알 수 없는 던전"}"
+        : "전투 상세";
+
+    var record = Model.Record!;
+    long partyDps = record.ElapsedSeconds > 0
+        ? (long)(record.TotalPartyDamage / record.ElapsedSeconds)
+        : 0;
+}
+
+<!-- 숨겨진 세션 ID (JavaScript에서 타임라인 로드에 사용) -->
+<span id="sessionData" data-id="@record.Id" style="display:none;"></span>
+
+<!-- ========== 상단 요약 카드 ========== -->
+<div class="mb-4">
+    <div class="card">
+        <div class="card-body d-flex flex-wrap align-items-center gap-4">
+            <div>
+                <div class="text-muted small">던전</div>
+                <div class="fw-bold fs-5">@(record.DungeonName ?? "-")</div>
+            </div>
+            <div>
+                <div class="text-muted small">보스</div>
+                <div class="fw-bold fs-5 text-warning">@record.Target</div>
+            </div>
+            <div>
+                <div class="text-muted small">파티 DPS</div>
+                <div class="fw-bold fs-5" id="partyDps" data-raw="@partyDps"></div>
+            </div>
+            <div>
+                <div class="text-muted small">전투 시간</div>
+                <div class="fw-bold fs-5" id="elapsedTime" data-raw="@record.ElapsedSeconds.ToString(CultureInfo.InvariantCulture)"></div>
+            </div>
+            <div>
+                <div class="text-muted small">파티 피해량</div>
+                <div class="fw-bold fs-5" id="totalDamage" data-raw="@record.TotalPartyDamage"></div>
+            </div>
+            <div class="ms-auto text-muted small">
+                @record.Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== DPS 바 차트 ========== -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">DPS 순위</div>
+    <div class="card-body" id="dpsBarChart">
+        @foreach (var player in record.Players)
+        {
+            <div class="d-flex align-items-center mb-2 player-bar-row"
+                 data-player="@player.CharacterName"
+                 role="button" tabindex="0"
+                 style="cursor:pointer;"
+                 onclick="showPlayerDetail('@player.CharacterName.Replace("'", "\\'")')">
+                <!-- 직업 색상 바 -->
+                <div class="me-2 flex-shrink-0 job-bar-indicator job-bg-@player.JobCode"
+                     style="width:4px; height:28px; border-radius:2px;"></div>
+                <!-- 캐릭터명 + 직업 -->
+                <div class="me-3 flex-shrink-0" style="min-width:160px;">
+                    <span class="fw-semibold job-@player.JobCode">@player.CharacterName</span>
+                    <span class="text-muted small ms-1">@player.JobName</span>
+                </div>
+                <!-- DPS 프로그레스 바 -->
+                <div class="flex-grow-1 me-3">
+                    <div class="progress" style="height:20px; background:#2a2a4a;">
+                        <div class="progress-bar job-bg-@player.JobCode"
+                             style="width:@player.DamagePercent.ToString("0.0", CultureInfo.InvariantCulture)%"
+                             role="progressbar"
+                             aria-valuenow="@player.DamagePercent.ToString("0.0", CultureInfo.InvariantCulture)"
+                             aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+                <!-- DPS 수치 -->
+                <div class="text-end flex-shrink-0" style="min-width:130px;">
+                    <span class="dps-value" data-raw="@player.Dps"></span>
+                    <span class="text-muted small ms-2">@player.DamagePercent.ToString("0.0", CultureInfo.InvariantCulture)%</span>
+                </div>
+                <!-- 전투력 -->
+                <div class="text-muted small ms-3 flex-shrink-0" style="min-width:80px;">
+                    CP @player.CombatPower.ToString("N0")
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ========== DPS 타임라인 그래프 ========== -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">DPS 타임라인</div>
+    <div class="card-body" style="position:relative;">
+        <div id="timelineLoading" class="text-center text-muted py-3">타임라인 데이터 로딩 중...</div>
+        <div class="chart-scroll-wrapper">
+            <canvas id="timelineChart" style="max-height:350px; display:none;"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 플레이어별 상세 탭 ========== -->
+<div class="card mb-4">
+    <div class="card-header fw-bold d-flex align-items-center gap-2">
+        <span>플레이어 상세</span>
+        <span id="selectedPlayerName" class="text-warning small ms-2"></span>
+    </div>
+    <!-- 플레이어 탭 버튼 -->
+    <div class="card-body pb-0">
+        <div class="d-flex flex-wrap gap-2" id="playerTabs">
+            @foreach (var player in record.Players)
+            {
+                <button class="btn btn-sm btn-outline-secondary player-tab-btn"
+                        data-player="@player.CharacterName"
+                        onclick="showPlayerDetail('@player.CharacterName.Replace("'", "\\'")')">
+                    <span class="job-@player.JobCode">@player.CharacterName</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- 플레이어별 상세 패널 -->
+    @foreach (var player in record.Players)
+    {
+        <div id="panel-@player.CharacterName.Replace(" ", "_")" class="player-detail-panel" style="display:none;">
+            <div class="card-body">
+                <!-- 스킬 테이블 -->
+                <h6 class="fw-bold mb-3">스킬 기여도</h6>
+                @if (player.Skills.Any())
+                {
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="text-muted">
+                                <tr>
+                                    <th>스킬명</th>
+                                    <th class="text-end">피해량</th>
+                                    <th class="text-end">기여율</th>
+                                    <th class="text-end">DPS</th>
+                                    <th class="text-end">적중</th>
+                                    <th class="text-end">치명타</th>
+                                    <th class="text-end">백어택</th>
+                                    <th class="text-end">최소</th>
+                                    <th class="text-end">최대</th>
+                                    <th class="text-end">평균</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var skill in player.Skills)
+                                {
+                                    <tr>
+                                        <td>@skill.Name</td>
+                                        <td class="text-end skill-damage" data-raw="@skill.TotalDamage"></td>
+                                        <td class="text-end">@skill.Percent.ToString("0.0", CultureInfo.InvariantCulture)%</td>
+                                        <td class="text-end skill-dps" data-raw="@skill.Dps"></td>
+                                        <td class="text-end">@skill.HitCount</td>
+                                        <td class="text-end">@skill.CritCount (@(skill.HitCount > 0 ? (skill.CritCount * 100.0 / skill.HitCount).ToString("0") : "0")%)</td>
+                                        <td class="text-end">@skill.BackCount</td>
+                                        <td class="text-end skill-min" data-raw="@skill.MinDamage"></td>
+                                        <td class="text-end skill-max" data-raw="@skill.MaxDamage"></td>
+                                        <td class="text-end skill-avg" data-raw="@skill.AvgDamage"></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">스킬 데이터 없음</p>
+                }
+
+                <!-- 버프 업타임 -->
+                <h6 class="fw-bold mb-3">버프 업타임</h6>
+                @if (player.BuffUptime.Any())
+                {
+                    <div class="row g-2 mb-2">
+                        @foreach (var buff in player.BuffUptime)
+                        {
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="small" style="min-width:140px;">@buff.Name</span>
+                                    <div class="flex-grow-1">
+                                        <div class="progress" style="height:14px; background:#2a2a4a;">
+                                            <div class="progress-bar bg-info"
+                                                 style="width:@buff.UptimePercent.ToString("0.0", CultureInfo.InvariantCulture)%">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="small text-muted" style="min-width:45px;">@buff.UptimePercent.ToString("0.0", CultureInfo.InvariantCulture)%</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">버프 데이터 없음</p>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<!-- ========== 보스 디버프 섹션 ========== -->
+@if (record.BossDebuffs.Any())
+{
+    <div class="card mb-4">
+        <div class="card-header fw-bold">보스 디버프</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead class="text-muted">
+                        <tr>
+                            <th>디버프명</th>
+                            <th>시전자</th>
+                            <th class="text-end">지속(초)</th>
+                            <th style="min-width:180px;">업타임</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var debuff in record.BossDebuffs.OrderByDescending(d => d.UptimePercent))
+                        {
+                            <tr>
+                                <td>@debuff.Name</td>
+                                <td>@(debuff.CasterName ?? "-")</td>
+                                <td class="text-end">@debuff.UptimeSeconds.ToString("0.0", CultureInfo.InvariantCulture)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="flex-grow-1">
+                                            <div class="progress" style="height:14px; background:#2a2a4a;">
+                                                <div class="progress-bar bg-danger"
+                                                     style="width:@debuff.UptimePercent.ToString("0.0", CultureInfo.InvariantCulture)%">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="small text-muted">@debuff.UptimePercent.ToString("0.0", CultureInfo.InvariantCulture)%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+<script>
+// ── 직업별 색상 (PRD 10.2절) ──────────────────────────────────────
+const JOB_COLORS = [
+    '#c79c6e', // 0: 검성
+    '#abd473', // 1: 궁성
+    '#69ccf0', // 2: 마도성
+    '#fff569', // 3: 살성
+    '#ff7d0a', // 4: 정령성
+    '#ffffff', // 5: 성직자
+    '#aaaaff', // 6: 성악사
+    '#c0c0c0', // 7: 투사
+];
+
+// ── 숫자 포맷 적용 ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const partyDpsEl = document.getElementById('partyDps');
+    if (partyDpsEl) partyDpsEl.textContent = formatDps(Number(partyDpsEl.dataset.raw));
+
+    const elapsedEl = document.getElementById('elapsedTime');
+    if (elapsedEl) elapsedEl.textContent = formatTime(Number(elapsedEl.dataset.raw));
+
+    const totalDmgEl = document.getElementById('totalDamage');
+    if (totalDmgEl) totalDmgEl.textContent = formatDamage(Number(totalDmgEl.dataset.raw));
+
+    document.querySelectorAll('.dps-value').forEach(el => {
+        el.textContent = formatDps(Number(el.dataset.raw));
+    });
+
+    document.querySelectorAll('.skill-damage, .skill-min, .skill-max, .skill-avg').forEach(el => {
+        el.textContent = formatDamage(Number(el.dataset.raw));
+    });
+
+    document.querySelectorAll('.skill-dps').forEach(el => {
+        el.textContent = formatDps(Number(el.dataset.raw));
+    });
+
+    // 첫 번째 플레이어 패널 자동 선택
+    const firstBtn = document.querySelector('.player-tab-btn');
+    if (firstBtn) firstBtn.click();
+
+    // 타임라인 로드
+    const sessionId = document.getElementById('sessionData')?.dataset.id;
+    if (sessionId) loadTimeline(sessionId);
+});
+
+// ── 플레이어 상세 패널 토글 ────────────────────────────────────────
+function showPlayerDetail(playerName) {
+    document.querySelectorAll('.player-detail-panel').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.player-tab-btn').forEach(el => el.classList.remove('active', 'btn-warning'));
+    document.querySelectorAll('.player-tab-btn').forEach(el => {
+        el.classList.add('btn-outline-secondary');
+        el.classList.remove('btn-warning');
+    });
+    document.querySelectorAll('.player-bar-row').forEach(el => el.classList.remove('active-player'));
+
+    const panelId = 'panel-' + playerName.replace(/ /g, '_');
+    const panel = document.getElementById(panelId);
+    if (panel) panel.style.display = 'block';
+
+    document.querySelectorAll('.player-tab-btn').forEach(btn => {
+        if (btn.dataset.player === playerName) {
+            btn.classList.remove('btn-outline-secondary');
+            btn.classList.add('btn-warning');
+        }
+    });
+
+    document.querySelectorAll('.player-bar-row').forEach(row => {
+        if (row.dataset.player === playerName) row.classList.add('active-player');
+    });
+
+    const nameEl = document.getElementById('selectedPlayerName');
+    if (nameEl) nameEl.textContent = '— ' + playerName;
+}
+
+// ── Chart.js 타임라인 ──────────────────────────────────────────────
+async function loadTimeline(sessionId) {
+    const loading = document.getElementById('timelineLoading');
+    const canvas = document.getElementById('timelineChart');
+
+    try {
+        const res = await fetch(`/api/records/${sessionId}/timeline`);
+        if (!res.ok) throw new Error('타임라인 데이터 없음');
+        const data = await res.json();
+
+        if (!data.timeline || data.timeline.length === 0) {
+            loading.textContent = '타임라인 데이터 없음';
+            return;
+        }
+
+        loading.style.display = 'none';
+        canvas.style.display = 'block';
+
+        const labels = data.timeline.map(t => `${t.second}s`);
+        const datasets = data.players.map((player, idx) => ({
+            label: player.name,
+            data: data.timeline.map(t => {
+                const pd = t.players.find(p => p.name === player.name);
+                return pd ? Math.round(pd.dps / 10000) : 0;
+            }),
+            borderColor: JOB_COLORS[player.jobCode % JOB_COLORS.length],
+            backgroundColor: 'transparent',
+            tension: 0.3,
+            pointRadius: 0,
+            borderWidth: 2
+        }));
+
+        new Chart(canvas, {
+            type: 'line',
+            data: { labels, datasets },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { labels: { color: '#e0e0e0', boxWidth: 12 } },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.dataset.label}: ${formatDps(ctx.raw * 10000)}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#8888aa', maxTicksLimit: 20 },
+                        grid: { color: '#2a2a4a' }
+                    },
+                    y: {
+                        ticks: {
+                            color: '#8888aa',
+                            callback: v => `${v}만`
+                        },
+                        grid: { color: '#2a2a4a' }
+                    }
+                }
+            }
+        });
+    } catch (e) {
+        loading.textContent = '타임라인 데이터를 불러올 수 없습니다.';
+        loading.style.display = 'block';
+    }
+}
+</script>
+}
